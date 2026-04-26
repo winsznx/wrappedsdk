@@ -1,5 +1,5 @@
 {
-  "name": "wrappedsdk",
+  "name": "@winsznx/wrappedsdk",
   "version": "1.0.0",
   "description": "TypeScript SDK for interacting with the Stacks Wrapped smart contract",
   "main": "./dist/index.cjs",
