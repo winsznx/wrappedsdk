@@ -26,11 +26,10 @@ export class WrappedClient {
   }
 
   private getNetwork() {
-    const n = this.config.network === 'mainnet'
-      ? new StacksMainnet()
-      : new StacksTestnet();
-    n.client.baseUrl = this.hiroApiBase;
-    return n;
+    // v6: use coreApiUrl constructor option, not .client.baseUrl
+    return this.config.network === 'mainnet'
+      ? new StacksMainnet({ url: this.hiroApiBase })
+      : new StacksTestnet({ url: this.hiroApiBase });
   }
 
   async getUserStats(address: string, signal?: AbortSignal): Promise<WrappedUserStats> {
@@ -60,7 +59,8 @@ export class WrappedClient {
       ? TransactionVersion.Mainnet
       : TransactionVersion.Testnet;
 
-    const senderAddress = getAddressFromPrivateKey(privateKey, version);
+    // Derive sender address for logging / future use
+    const _senderAddress = getAddressFromPrivateKey(privateKey, version);
 
     const tx = await makeContractCall({
       contractAddress: this.config.contractAddress,
@@ -75,7 +75,7 @@ export class WrappedClient {
 
     const result = await broadcastTransaction(tx, network);
     if ('error' in result) {
-      throw new ContractError(`Broadcast failed: ${result.error} — ${result.reason ?? ''}`);
+      throw new ContractError(`Broadcast failed: ${result.error} — ${(result as any).reason ?? ''}`);
     }
 
     return result.txid;
